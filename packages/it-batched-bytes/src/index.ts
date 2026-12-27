@@ -139,7 +139,7 @@ function batchedBytes <T extends ArrayBufferLike = ArrayBufferLike, O = Uint8Arr
         }
       })
 
-      while (!ended) { // eslint-disable-line no-unmodified-loop-condition
+      while (!ended || buffer.byteLength > 0) { // eslint-disable-line no-unmodified-loop-condition
         await deferred.promise
         deferred = defer()
         if (buffer.byteLength > 0) {
@@ -169,7 +169,7 @@ function batchedBytes <T extends ArrayBufferLike = ArrayBufferLike, O = Uint8Arr
       // @ts-expect-error - if buf is not `Uint8Array | Uint8ArrayList` we cannot use the default serializer
       serialize(buf, buffer)
 
-      if (buffer.byteLength >= size) {
+      while (buffer.byteLength >= size) {
         yield buffer.subarray(0, size)
         buffer.consume(size)
       }
