@@ -35,6 +35,24 @@ describe('it-batched-bytes', () => {
     expect(res).to.deep.equal([Uint8Array.of(0, 1), Uint8Array.of(2, 3), Uint8Array.of(4)])
   })
 
+  it('should drain all full batches from a large input', () => {
+    const bytes = Uint8Array.of(0, 1, 2, 3, 4, 5, 6)
+    const result = all(batch([bytes], { size: 2 }))
+
+    expect(result).to.deep.equal([bytes.slice(0, 2), bytes.slice(2, 4), bytes.slice(4, 6), bytes.slice(6)])
+  })
+
+  it('should preserve the final batch when an async source finishes between reads', async () => {
+    const chunks = [Uint8Array.of(0, 1), Uint8Array.of(2, 3), Uint8Array.of(4, 5)]
+    const source = async function * (): AsyncGenerator<Uint8Array> {
+      yield chunks[0]
+      yield chunks[1]
+      yield chunks[2]
+    }
+
+    expect(await all(batch(source(), { size: 2 }))).to.deep.equal(chunks)
+  })
+
   it('should batch up entries without batch size', () => {
     const values = [
       Uint8Array.of(0),
